@@ -32,3 +32,20 @@ func TestSplitArgs(t *testing.T) {
 		t.Errorf("typo: got %v, want it to name the bad word", err)
 	}
 }
+
+func TestParseInterval(t *testing.T) {
+	for _, c := range []struct {
+		in     string
+		lo, hi time.Duration
+	}{{"30m-90m", 30 * time.Minute, 90 * time.Minute}, {"1h", time.Hour, time.Hour}, {"45m-2h", 45 * time.Minute, 2 * time.Hour}} {
+		lo, hi, err := parseInterval(c.in)
+		if err != nil || lo != c.lo || hi != c.hi {
+			t.Errorf("%q: got %v %v %v", c.in, lo, hi, err)
+		}
+	}
+	for _, bad := range []string{"90m-30m", "30s", "soon", "30m-"} {
+		if _, _, err := parseInterval(bad); err == nil {
+			t.Errorf("%q should fail", bad)
+		}
+	}
+}

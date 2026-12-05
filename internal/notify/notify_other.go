@@ -11,3 +11,8 @@ const Hint = "Didn't see it? Check that notify-send is installed and a notificat
 func Banner(title, message string) error {
 	return exec.Command("notify-send", "--app-name=termo", title, message).Run()
 }
+
+// Silent shows a low-urgency desktop notification with notify-send.
+func Silent(title, message string) error {
+	return exec.Command("notify-send", "--app-name=termo", "--urgency=low", title, message).Run()
+}

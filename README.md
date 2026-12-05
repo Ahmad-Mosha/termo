@@ -11,6 +11,7 @@ termo gathers the small tools you reach for every day under a single command, an
 | Tool | What it does | Status |
 |---|---|---|
 | [`termo remind`](docs/remind.md) | Reminders that reach you as a macOS notification and in your terminal | Available |
+| [`termo quote`](docs/quote.md) | A short verse, hadith or saying as a notification now and then while you work | Available |
 | [`termo ports`](docs/ports.md) | See what's listening on each port, which project or container owns it, and kill it | Available |
 | [`termo sys`](docs/sys.md) | System health at a glance, with memory grouped by app | Available |
 | `termo net` | Network checks, such as making sure an API's rate limiting works | Planned |
@@ -29,7 +30,7 @@ Then set up the two pieces that tools share.
 
 ### Background daemon
 
-The daemon keeps termo working when no terminal is open. That's how a reminder can fire on time. Install it once and it starts whenever you log in:
+The daemon keeps termo working when no terminal is open. That's how a reminder can fire on time, and how quotes show while you work. Install it once and it starts whenever you log in:
 
 ```sh
 termo daemon install

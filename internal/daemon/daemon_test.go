@@ -23,7 +23,8 @@ func TestRunFiresDueReminders(t *testing.T) {
 	delivered := make(chan remind.Fired, 2)
 	done := make(chan error)
 	go func() {
-		done <- Run(ctx, dir, func(f remind.Fired) error { delivered <- f; return nil }, log.New(io.Discard, "", 0))
+		logger := log.New(io.Discard, "", 0)
+		done <- Run(ctx, dir, []Job{Reminders(dir, func(f remind.Fired) error { delivered <- f; return nil }, logger)}, logger)
 	}()
 
 	select {

@@ -1,17 +1,31 @@
 # Quotes
 
-`termo quote` shows a short verse, hadith or saying as a notification every so often, to keep you going while you work. It shows on top of whatever app you're in, without a sound.
+`termo quote` shows a short verse, hadith or saying as a notification every so often, to keep you going while you work. It shows on top of whatever app you're in, with a soft sound (Tink), and stays for 10 seconds.
 
 ```
 $ termo quote
   Quotes       on
   Every        30m to 1h30m, at random
   Quiet hours  none
+  Shows as     stays 10s, sound Tink
   Next         today 14:52 · in 41m
   Collection   300 quotes, 212 left this round
 ```
 
 Quotes are shown by the [background daemon](../README.md#background-daemon). Install it once with `termo daemon install`, and run it again after updating termo.
+
+## Staying on screen
+
+macOS hides a normal notification banner after about 5 seconds, and programs can't change that. So quotes use [alerter](https://github.com/vjeantet/alerter), which shows an alert that stays until it's closed, and termo closes it after 10 seconds:
+
+```sh
+brew install vjeantet/tap/alerter
+termo quote now
+```
+
+The first time, macOS asks whether alerter may send notifications: choose Allow. alerter is listed as its own app in System Settings → Notifications, so reminders keep their normal banners.
+
+Without alerter, quotes fall back to a normal banner.
 
 ## How it works
 

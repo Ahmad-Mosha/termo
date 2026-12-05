@@ -21,7 +21,7 @@ func quoteCmd() *cobra.Command {
 		Aliases: []string{"q"},
 		Short:   "Show a verse, hadith or saying now and then while you work",
 		Long: `Every so often the daemon shows a short verse, hadith or saying as a
-notification, without a sound. Nothing repeats until the whole collection
+notification with a soft sound. Nothing repeats until the whole collection
 has been shown once. Run it with no subcommand to see the settings.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error { return quoteStatus(cmd) },
@@ -142,7 +142,13 @@ func quoteNowCmd() *cobra.Command {
 			}
 			w := ui.Writer(cmd.OutOrStdout())
 			ui.Success(w, "Sent quote #%d", q.ID)
-			fmt.Fprintln(w, "  "+ui.Faint.Render(notify.Hint))
+			if notify.AlertHint != "" && notify.Alerter() == "" {
+				fmt.Fprintln(w, "  "+ui.Faint.Render(notify.AlertHint))
+			} else if notify.Alerter() != "" {
+				fmt.Fprintln(w, "  "+ui.Faint.Render("Didn't see it? Allow notifications for alerter in System Settings → Notifications."))
+			} else {
+				fmt.Fprintln(w, "  "+ui.Faint.Render(notify.Hint))
+			}
 			return nil
 		},
 	}
@@ -221,6 +227,10 @@ func quoteStatus(cmd *cobra.Command) error {
 	case !s.Next.IsZero():
 		next = ui.When(s.Next, now) + ui.Faint.Render(" · "+ui.Until(s.Next, now))
 	}
+	style := fmt.Sprintf("stays %s, sound %s", ui.Compact(quote.Stay), quote.Sound)
+	if notify.AlertHint != "" && notify.Alerter() == "" {
+		style = "banner, macOS hides it after a few seconds"
+	}
 	total := len(quote.All())
 	left := len(s.Bag)
 	if left == 0 {
@@ -230,10 +240,14 @@ func quoteStatus(cmd *cobra.Command) error {
 		{"Quotes", state},
 		{"Every", every},
 		{"Quiet hours", quiet},
+		{"Shows as", style},
 		{"Next", next},
 		{"Collection", fmt.Sprintf("%d quotes, %d left this round", total, left)},
 	} {
 		fmt.Fprintf(w, "  %s %s\n", ui.Faint.Render(fmt.Sprintf("%-12s", row[0])), row[1])
+	}
+	if notify.AlertHint != "" && notify.Alerter() == "" {
+		fmt.Fprintln(w, "  "+ui.Faint.Render(notify.AlertHint))
 	}
 	if !s.Off && !daemonRunning() {
 		ui.Warning(w, "The daemon isn't running, so no quotes will show. Start it with termo daemon install")

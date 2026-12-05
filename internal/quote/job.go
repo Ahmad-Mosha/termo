@@ -15,7 +15,7 @@ type Job struct {
 }
 
 // NewJob returns a job that keeps its state in dir and shows quotes as
-// silent notifications.
+// notifications.
 func NewJob(dir string) *Job {
 	return &Job{Store: NewStore(dir), Deliver: Notify}
 }
@@ -65,8 +65,15 @@ func (j *Job) Tick(now time.Time) error {
 	return j.Deliver(q)
 }
 
-// Notify shows q as a notification without a sound: the source is the
-// title and the text is the body.
+// How a quote shows: a soft sound, different from reminders, and on screen
+// long enough to read.
+const (
+	Sound = "Tink"
+	Stay  = 10 * time.Second
+)
+
+// Notify shows q as a notification: the source is the title and the text is
+// the body.
 func Notify(q Quote) error {
-	return notify.Silent(q.Source, q.Text)
+	return notify.Alert(q.Source, q.Text, Sound, Stay)
 }

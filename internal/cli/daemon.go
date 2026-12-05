@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/Ahmad-Mosha/termo/internal/daemon"
+	"github.com/Ahmad-Mosha/termo/internal/quote"
 	"github.com/Ahmad-Mosha/termo/internal/remind"
 	"github.com/Ahmad-Mosha/termo/internal/storage"
 	"github.com/Ahmad-Mosha/termo/internal/ui"
@@ -17,7 +18,8 @@ func daemonCmd() *cobra.Command {
 		Use:   "daemon",
 		Short: "Run termo in the background so reminders fire on time",
 		Long: `The daemon checks your reminders every second and sends a notification
-when one is due. Install it once and it starts whenever you log in.`,
+when one is due, and shows a quote now and then. Install it once and it
+starts whenever you log in.`,
 	}
 	cmd.AddCommand(daemonInstallCmd(), daemonStatusCmd(), daemonUninstallCmd(), daemonRunCmd())
 	return cmd
@@ -79,6 +81,7 @@ func daemonStatusCmd() *cobra.Command {
 			for _, row := range [][2]string{
 				{"Starts at login", atLogin},
 				{"Reminders", ui.Path(remind.NewStore(dir).Path())},
+				{"Quotes", ui.Path(quote.NewStore(dir).Path())},
 				{"Log", ui.Path(daemon.LogPath(dir))},
 			} {
 				fmt.Fprintf(w, "  %s %s\n", ui.Faint.Render(fmt.Sprintf("%-16s", row[0])), row[1])
@@ -118,7 +121,8 @@ Handy in a spare tmux pane, or under an init system such as systemd.`,
 				return err
 			}
 			logger := log.New(ui.Writer(cmd.OutOrStdout()), "", log.LstdFlags)
-			return daemon.Run(cmd.Context(), dir, remind.Notify, logger)
+			jobs := []daemon.Job{daemon.Reminders(dir, remind.Notify, logger), daemon.Quotes(dir, logger)}
+			return daemon.Run(cmd.Context(), dir, jobs, logger)
 		},
 	}
 }
